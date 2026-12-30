@@ -1131,7 +1131,7 @@ function menu(){
  modal(html);q('#mc').classList.add('mn');q('#mc').querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){q('#mc').querySelectorAll('details').forEach(o=>{if(o!==d)o.open=false});d.scrollIntoView({block:'nearest'})}}))}
 q('#bmenu').onclick=menu;
 document.addEventListener('click',e=>{const id=e.target.id;
- if(id==='m_hp')modal('<h3>Help / shortcuts</h3><div style="font-size:20px;line-height:1.7">Space / → next step · ← undo one step · ↑ ↓ change slide<br>P Auto on/off · S Auto speed · F fullscreen · N next line<br>W Write tool: P pen · H highlighter · T text · E eraser · Z undo · C clear slide · 1-5 colour · [ ] size<br>J Journal · Esc close<br>Timer: click it for Start / Pause, −30s, +30s, 5 min, Reset.<br>T Think · Pair · Share popup (click it too).<br>Bottom right: ⚑ Review later · ℹ notes.</div>');
+ if(id==='m_hp')modal('<h3>Help / shortcuts</h3><div style="font-size:20px;line-height:1.7">Space / → next step · ← undo one step · ↑ ↓ change slide<br>P Auto on/off · S Auto speed · F fullscreen · N next line<br>W Write tool: P pen · H highlighter · T text · E eraser · Z undo · C clear slide · 1-5 colour · [ ] size<br>J Journal · Esc close<br>Timer: click it for Start / Pause, −30s, +30s, 5 min, Reset.<br>⏱ TPS button or T: open / close the Think · Pair · Share timer (drag it; double-click its header to reset the position).<br>Bottom right: ⚑ Review later · ℹ notes.</div>');
  if(id==='m_rs')modal('<h3>Reset…</h3><button class="mi" id="m_rs1">Reset scores (all teams and students to 0)</button><button class="mi" id="m_rg">Clear names (class list and teams)</button><button class="mi" id="m_cd">Clear all drawings and text boxes</button><button class="mi" id="m_jr">Reset Journal</button><button class="mi" style="background:#fdeaea" id="m_re">Reset everything…</button>');
  if(id==='m_fl'){setTimeout(()=>{q('#mc').insertAdjacentHTML('beforeend','<button class="mi" id="m_ex">⬇ Download lesson record (JSON)</button>')},0)}
 },true);
@@ -1139,32 +1139,40 @@ document.addEventListener('click',e=>{const id=e.target.id;
 </script>
 <script>
 (function(){
-let idx=-1,n=0,iv=null,cfg=null,pulse=0;
-const SS=sessionStorage;
-document.head.insertAdjacentHTML('beforeend','<style>#tpsw{position:fixed;top:66px;right:14px;z-index:25;display:none;width:230px;background:#fff;border:3px solid var(--tc,#9aa);border-radius:18px;box-shadow:0 6px 18px #0003;font-weight:800;color:#2f3f94;user-select:none}#tpsw.on{display:block}#tpsw .th{display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--tc,#9aa);color:#fff;border-radius:13px 13px 0 0;font-size:17px;cursor:move}#tpsw .th b{flex:1}#tpsw .th i{font-style:normal;cursor:pointer;padding:0 6px;font-size:20px}#tpsw .tb2{padding:6px 10px;text-align:center;cursor:pointer}#tpsw .tn{font-size:56px;font-weight:900;line-height:1.05;color:var(--tc,#2f3f94)}#tpsw .tn.low{color:#e5484d}#tpsw.pl{animation:tpl .7s ease-in-out 4}@keyframes tpl{50%{transform:scale(1.08);box-shadow:0 0 0 10px #e5484d55}}#tpsw small{display:block;font-size:14px;font-weight:600;color:#777}#tpsw .tpsb{font-size:22px;font-weight:800;border:0;border-radius:999px;background:#ffc928;padding:4px 14px;cursor:pointer;margin-top:4px}#tpsw .tpsr{display:block;font-size:26px;font-weight:900;color:#1b7f4d;min-height:30px}#tpsw.mini{width:auto}#tpsw.mini .tb2{display:none}</style>');
+let idx=-1,n=0,iv=null,moved=false;
+const cfg=[30,60,60],SS=sessionStorage,LS=localStorage,PK='ylc3_tps_pos';
+const isOpen=()=>SS.getItem('tpsopen')==='1';
+document.head.insertAdjacentHTML('beforeend','<style>#tpsw{position:fixed;top:66px;right:14px;z-index:25;display:none;width:170px;background:#fff;border:3px solid var(--tc,#8a8fb5);border-radius:16px;box-shadow:0 6px 18px #0003;font-weight:800;color:#2f3f94;user-select:none;touch-action:none;cursor:grab}#tpsw.on{display:block}#tpsw .th{display:flex;align-items:center;gap:4px;padding:2px 8px;background:var(--tc,#8a8fb5);color:#fff;border-radius:11px 11px 0 0;font-size:13px}#tpsw .th b{flex:1;font-weight:800}#tpsw .th i{font-style:normal;cursor:pointer;padding:0 5px;font-size:17px}#tpsw .tb2{padding:2px 8px 6px;text-align:center;cursor:pointer}#tpsw .tn{font-size:40px;font-weight:900;line-height:1.05;color:var(--tc,#2f3f94)}#tpsw .tn.low{color:#e5484d}#tpsw.pl{animation:tpl .7s ease-in-out 4}@keyframes tpl{50%{transform:scale(1.08);box-shadow:0 0 0 10px #e5484d55}}#tpsw small{display:block;font-size:12px;font-weight:600;color:#777}#tpsw .tpsb{font-size:14px;font-weight:800;border:0;border-radius:999px;background:#ffc928;padding:2px 10px;cursor:pointer}#tpsw .tpsr{display:block;font-size:18px;font-weight:900;color:#1b7f4d;min-height:6px}#tpsw.mini{width:auto}#tpsw.mini .tb2{display:none}#tpsw.mini .th{border-radius:11px}#btps.on{background:#ffc928!important;color:#222!important}</style>');
 document.body.insertAdjacentHTML('beforeend','<div id="tpsw"></div>');
-const w=document.getElementById('tpsw');
-const seq=()=>cfg&&cfg[3]?[2]:[0,1,2];
+const tm=document.getElementById('timer');tm.insertAdjacentHTML('beforebegin','<button class="tb" id="btps" title="Think · Pair · Share timer (T)">⏱ TPS</button>');
+const w=document.getElementById('tpsw'),bt=document.getElementById('btps');
 const COL=['#2d7dd2','#1e9e55','#e8842d'];
-function draw(){if(!cfg){w.classList.remove('on');return}w.classList.add('on');
+function clamp(){const r=w.getBoundingClientRect();let l=r.left,tp=r.top;l=Math.max(0,Math.min(innerWidth-r.width,l));tp=Math.max(0,Math.min(innerHeight-r.height,tp));w.style.left=l+'px';w.style.top=tp+'px';w.style.right='auto'}
+function place(){try{const p=JSON.parse(LS.getItem(PK)||'null');if(p){w.style.left=p.l+'px';w.style.top=p.t+'px';w.style.right='auto';clamp()}}catch(e){}}
+function draw(){const op=isOpen();bt.classList.toggle('on',op);if(!op){w.classList.remove('on');return}w.classList.add('on');
  const mini=SS.getItem('tpsmini')==='1';w.classList.toggle('mini',mini);
- const ph=idx<0?-1:seq()[idx];w.style.setProperty('--tc',ph<0?'#8a8fb5':COL[ph]);
+ const ph=idx<0?-1:idx;w.style.setProperty('--tc',ph<0?'#8a8fb5':COL[ph]);
  const lab=ph<0?'⏱ Think · Pair · Share':ph===0?'1 THINK · alone':ph===1?'2 PAIR · talk':'3 SHARE · report';
- const hd='<div class="th"><b>'+lab+'</b>'+(mini?'':'<i data-a="rs" title="Stop">✕</i>')+'<i data-a="mn" title="Minimise">'+(mini?'▢':'–')+'</i></div>';
- const bd=ph<0?'<div class="tb2" data-a="nx"><b style="font-size:22px">▶ Start Think</b><small>click or press T</small></div>':
-  (ph<2?'<div class="tb2" data-a="nx"><div class="tn'+(n<=5?' low':'')+'">'+n+'</div><small>click: next step</small></div>':'<div class="tb2"><div class="tn'+(n<=5&&n>0?' low':'')+'">'+n+'</div><button class="tpsb">🎯 Pick a reporter</button><span class="tpsr"></span><small data-a="nx" style="cursor:pointer;padding:4px;border-top:1px solid #dde">▶ next: Think again</small></div>');
+ const hd='<div class="th"><b>'+lab+(mini&&ph>=0&&ph<2?' '+n:'')+'</b><i data-a="mn" title="Minimise">'+(mini?'▢':'–')+'</i><i data-a="cl" title="Close (T)">✕</i></div>';
+ const bd=ph<0?'<div class="tb2" data-a="nx"><b style="font-size:17px">▶ Start Think</b><small>click: next step</small></div>':
+  ph<2?'<div class="tb2" data-a="nx"><div class="tn'+(n<=5?' low':'')+'">'+n+'</div><small>click: next step</small></div>':
+  '<div class="tb2"><div class="tn'+(n<=5&&n>0?' low':'')+'">'+n+'</div><button class="tpsb">🎯 Pick a reporter</button><span class="tpsr"></span><small data-a="nx" style="cursor:pointer;padding:2px;border-top:1px solid #dde">▶ next: Think again</small></div>';
  w.innerHTML=hd+bd}
-function run(ph){clearInterval(iv);n=cfg[ph]||60;draw();iv=setInterval(()=>{n--;if(n<=0){n=0;clearInterval(iv);iv=null;try{beep()}catch(e){}w.classList.remove('pl');void w.offsetWidth;w.classList.add('pl')}if(!w.querySelector('.tpsr:not(:empty)'))draw();else{const t=w.querySelector('.tn');if(t){t.textContent=n;t.classList.toggle('low',n<=5)}}},1000)}
-function next(){if(!cfg)return;clearInterval(iv);iv=null;w.classList.remove('pl');idx++;if(idx>=seq().length)idx=0;run(seq()[idx])}
-function reset(){clearInterval(iv);iv=null;idx=-1;w.classList.remove('pl');cfg=(S[cur]&&S[cur].tps)||null;draw()}
-w.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(e.target.closest('.tpsb')){tpsPick(e.target.closest('.tpsb'));return}if(!a)return;const k=a.dataset.a;
- if(k==='nx')next();else if(k==='rs')reset();else if(k==='mn'){SS.setItem('tpsmini',SS.getItem('tpsmini')==='1'?'0':'1');draw()}});
-let dr=null;w.addEventListener('pointerdown',e=>{if(!e.target.closest('.th b')||e.button)return;const r=w.getBoundingClientRect();dr={x:e.clientX-r.left,y:e.clientY-r.top};w.setPointerCapture(e.pointerId)});
-w.addEventListener('pointermove',e=>{if(!dr)return;w.style.left=Math.max(0,Math.min(innerWidth-60,e.clientX-dr.x))+'px';w.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-dr.y))+'px';w.style.right='auto'});
-w.addEventListener('pointerup',()=>{dr=null});
-document.addEventListener('keydown',e=>{if((e.key==='t'||e.key==='T')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&cfg&&!document.querySelector('#bwrite.on,#mm.on,.game.on,#hub.on')&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')&&!(e.target&&e.target.isContentEditable)){e.preventDefault();e.stopPropagation();next()}},true);
-const r0=render;render=function(){const r=r0.apply(this,arguments);reset();return r};
-reset();
+function run(ph){clearInterval(iv);n=cfg[ph];draw();iv=setInterval(()=>{n--;if(n<=0){n=0;clearInterval(iv);iv=null;try{beep()}catch(e){}w.classList.remove('pl');void w.offsetWidth;w.classList.add('pl')}if(!w.querySelector('.tpsr:not(:empty)'))draw();else{const x=w.querySelector('.tn');if(x){x.textContent=n;x.classList.toggle('low',n<=5)}}},1000)}
+function next(){clearInterval(iv);iv=null;w.classList.remove('pl');idx++;if(idx>2)idx=0;run(idx)}
+function stop(){clearInterval(iv);iv=null;idx=-1;w.classList.remove('pl')}
+function setOpen(v){SS.setItem('tpsopen',v?'1':'0');if(!v)stop();draw();if(v)clamp()}
+bt.addEventListener('click',()=>setOpen(!isOpen()));
+w.addEventListener('click',e=>{if(moved){moved=false;return}if(e.target.closest('.tpsb')){tpsPick(e.target.closest('.tpsb'));return}const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
+ if(k==='nx')next();else if(k==='cl')setOpen(false);else if(k==='mn'){SS.setItem('tpsmini',SS.getItem('tpsmini')==='1'?'0':'1');draw()}});
+let dr=null;w.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('.tpsb,i'))return;const r=w.getBoundingClientRect();dr={x:e.clientX-r.left,y:e.clientY-r.top,sx:e.clientX,sy:e.clientY,on:false}});
+document.addEventListener('pointermove',e=>{if(!dr)return;if(!dr.on){if(Math.abs(e.clientX-dr.sx)+Math.abs(e.clientY-dr.sy)<6)return;dr.on=true}w.style.left=(e.clientX-dr.x)+'px';w.style.top=(e.clientY-dr.y)+'px';w.style.right='auto';clamp()});
+document.addEventListener('pointerup',()=>{if(dr&&dr.on){moved=true;setTimeout(()=>{moved=false},50);const r=w.getBoundingClientRect();LS.setItem(PK,JSON.stringify({l:r.left,t:r.top}))}dr=null});
+w.addEventListener('dblclick',e=>{if(!e.target.closest('.th'))return;LS.removeItem(PK);w.style.left='';w.style.top='';w.style.right=''});
+addEventListener('resize',()=>{if(isOpen())clamp()});
+document.addEventListener('keydown',e=>{if((e.key==='t'||e.key==='T')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!document.querySelector('#bwrite.on,#mm.on,.game.on,#hub.on')&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')&&!(e.target&&e.target.isContentEditable)){e.preventDefault();e.stopPropagation();setOpen(!isOpen())}},true);
+const r0=render;render=function(){const r=r0.apply(this,arguments);stop();draw();return r};
+place();draw();
 })();
 </script>
 </body></html>
