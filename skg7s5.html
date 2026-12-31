@@ -1071,7 +1071,7 @@ document.addEventListener('click',e=>{const id=e.target.id;
 })();
 </script>
 <script>(function(){
-const w=document.createElement('div');w.id='tpsw';w.title='Think-Pair-Share · key 1 = start / pause · key 2 = next step · key 3 = hide / show · drag to move';
+const w=document.createElement('div');w.id='tpsw';w.title='Think-Pair-Share · key 1 = start / pause · key 2 = next step · key 3 = hide / show · tap = start / pause · double-tap = next · drag to move';
 w.innerHTML='<span id="tpsp">TPS · 1 start</span><b id="tpst"></b>';document.body.appendChild(w);
 const st=document.createElement('style');st.textContent='#tpsw{position:fixed;right:14px;top:66px;z-index:40;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.88);border:2px solid #6b6bd6;border-radius:999px;padding:2px 12px;font-size:16px;font-weight:800;color:#2f3f94;cursor:move;user-select:none;box-shadow:0 3px 10px rgba(40,40,120,.25);touch-action:none}#tpst{font-size:22px;color:#e5484d;min-width:26px;text-align:center}#tpst.low{animation:jbl 1s infinite}#tpsw.off{display:none}';document.head.appendChild(st);
 let cfg=[30,60],ph=-1,left=0,iv=null;const NM=['Think','Pair','Share'];const $$=s=>w.querySelector(s);
@@ -1086,9 +1086,9 @@ function key2(){begin(ph<0?0:Math.min(2,ph+1))}
 document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable||e.ctrlKey||e.metaKey||e.altKey)return;
  if(document.querySelector('#mm.on,#hub.on,.game.on'))return;
  if(e.key==='1'){e.preventDefault();key1()}else if(e.key==='2'){e.preventDefault();key2()}else if(e.key==='3'){e.preventDefault();w.classList.toggle('off')}});
-let dx=0,dy=0,dr=false;w.addEventListener('pointerdown',e=>{dr=true;const r=w.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;w.setPointerCapture(e.pointerId)});
-w.addEventListener('pointermove',e=>{if(!dr)return;w.style.left=Math.max(0,Math.min(innerWidth-80,e.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-dy))+'px';w.style.right='auto'});
-w.addEventListener('pointerup',()=>{dr=false});
+let dx=0,dy=0,dr=false,mv=0,sx=0,sy=0;w.addEventListener('pointerdown',e=>{dr=true;const r=w.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;mv=0;sx=e.clientX;sy=e.clientY;w.setPointerCapture(e.pointerId)});
+w.addEventListener('pointermove',e=>{if(!dr)return;if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>6)mv=1;if(!mv)return;w.style.left=Math.max(0,Math.min(innerWidth-80,e.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-dy))+'px';w.style.right='auto'});
+w.addEventListener('pointerup',()=>{if(dr&&!mv)key1();dr=false});w.addEventListener('dblclick',e=>{e.preventDefault();key2()});
 function upd(){const m=document.querySelector('#slide .tpsmark');stop();ph=-1;cfg=m?[+m.dataset.th||30,+m.dataset.pa||60]:[30,60];show()}
 const _r=render;render=function(){_r.apply(this,arguments);upd()};upd();
 })();
